@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -19,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment:
@@ -54,9 +56,31 @@ jobs:
             echo "::warning::Native WASM engine did not pass build validation"
           fi
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
+        id: pages-upload
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: docs
+      - name: Wait for the exact Pages artifact
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          for attempt in {1..20}; do
+            if listed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$ARTIFACT_NAME" --method GET 2>/dev/null) &&
+               jq -e --arg name "$ARTIFACT_NAME" --arg id "$ARTIFACT_ID" '.artifacts | length == 1 and .[0].name == $name and (.[0].id|tostring) == $id and .[0].expired == false' <<<"$listed" >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'The uploaded Pages artifact did not become visible in time.' >&2
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
