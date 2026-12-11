@@ -49,10 +49,12 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        if (android.os.Build.VERSION.SDK_INT >= 30) web.setOnApplyWindowInsetsListener((view, insets) -> {
-            android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars());
-            view.setPadding(i.left, i.top, i.right, i.bottom);
-            return insets;
+        if (android.os.Build.VERSION.SDK_INT >= 30) web.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(android.view.View view, android.view.WindowInsets insets) {
+                android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars());
+                view.setPadding(i.left, i.top, i.right, i.bottom);
+                return insets;
+            }
         });
         setContentView(web);
         web.loadUrl(PAGE);
