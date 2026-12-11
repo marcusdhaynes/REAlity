@@ -21,15 +21,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v4
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
       - name: Build app-only debug APK and verify permissions/signature
         run: |
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          gradle -p android-inspector :app:assembleDebug
-          mkdir -p candidate
-          cp android-inspector/app/build/outputs/apk/debug/app-debug.apk candidate/REAlity-Archive-Inspector-Preview.apk
+          bash android-inspector/build-preview.sh
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$signer" verify --verbose --print-certs candidate/*.apk
