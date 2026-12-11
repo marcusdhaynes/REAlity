@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>REAlity Archive Inspector</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#edeaf4;background:#161122}
+body{max-width:680px;margin:0 auto;padding:26px 18px} small{color:#c4a3ec} p{line-height:1.55}
+input{display:block;box-sizing:border-box;width:100%;max-width:100%;background:#211936;padding:12px;border:1px solid #8562a8;border-radius:10px}
+input::file-selector-button{background:#42305c;color:#fff;border:0;border-radius:6px;padding:10px;margin-right:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#211936;padding:14px;border-radius:12px} pre:empty{display:none}
+</style>
+<header><small>REAlity · Android Preview · Offline</small><h1>Archive Inspector</h1></header>
+<p>Choose a local file you own or have permission to inspect. See its SHA-256 fingerprint and, for ZIP-based archives, list entries without extracting or opening them.</p>
+<p>No upload, execution, or recovery engine. Limit: 32 MiB and 3,000 archive entries.</p>
+<label for="file">Choose a local archive</label><input id="file" type="file">
+<pre id="result" role="status" aria-live="polite"></pre>
+<script src="/inspector.js"></script></html>
