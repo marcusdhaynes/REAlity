@@ -1,0 +1,44 @@
+name: REAlity unsigned release metadata qualification (no keys)
+on:
+  push:
+    branches: [verify/android-release-unsigned-metadata]
+    paths: ['.github/workflows/android-unsigned-metadata.yml','android-inspector/**']
+permissions:
+  contents: read
+jobs:
+  unsigned-metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Assemble exact durable application ID without a signing key
+        run: |
+          set -euo pipefail
+          bash android-inspector/assemble-stable-unsigned.sh 1000 candidate/unsigned.apk
+          apk=candidate/unsigned.apk
+          test -s "$apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p release-metadata
+          "$tools/aapt" dump badging "$apk" > release-metadata/badging.txt
+          "$tools/aapt" dump permissions "$apk" > release-metadata/permissions.txt
+          grep -F "package: name='com.reality.offline.archive.stable' versionCode='1000'" release-metadata/badging.txt
+          grep -F "sdkVersion:'26'" release-metadata/badging.txt
+          grep -F "targetSdkVersion:'35'" release-metadata/badging.txt
+          ! grep -q '^application-debuggable' release-metadata/badging.txt
+          ! grep -q 'uses-permission' release-metadata/permissions.txt
+          if "$tools/apksigner" verify "$apk"; then echo "Unexpected signer: this workflow must not use any keys"; exit 1; fi
+          sha256sum "$apk" > release-metadata/unsigned-source-sha256.txt
+          echo "UNSIGNED metadata only; not installable and never publish" > release-metadata/STATUS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REAlity-unsigned-release-METADATA-ONLY
+          path: release-metadata/*
+          if-no-files-found: error
