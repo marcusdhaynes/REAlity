@@ -1,0 +1,17 @@
+name: REAlity owner custody signing policy fixture (no keys)
+on:
+  push:
+    branches: [verify/android-owner-custody-qualification-20261224]
+    paths: ['android-inspector/**','.github/workflows/android-owner-custody-fixture.yml']
+permissions:
+  contents: read
+jobs:
+  credential-free:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: bash -n android-inspector/build-stable.sh android-inspector/signing-policy.sh android-inspector/signing-policy-fixture.sh
+      - run: bash android-inspector/signing-policy-fixture.sh com.reality.offline.archive.stable
